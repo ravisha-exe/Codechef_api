@@ -121,6 +121,52 @@ td svg { vertical-align: middle; color: #9196a3; width: 14px; margin-left: 4px }
 small, .table-panel:not(.expanded) tbody tr:nth-child(n+6) { display: none }
 .more { padding: 15px; width: 100%; border-top: 1px solid var(--rule); font-size: 13px; color: var(--accent) }
 .more:hover { background: #212329 }
+.metric[href]:hover { border-color: #557268; color: var(--ink) }
+.metric[href] .label svg:last-child { margin-left: auto; width: 16px; color: var(--muted); transform: rotate(90deg) }
+.activity,.problems { margin-bottom: 18px; padding: 22px 24px; scroll-margin-top: 12px }
+.subtext,.page-controls { color: var(--muted); font-size: 13px }
+h2 + .subtext { margin-top: 6px }
+.activity { position: relative }
+.activity select,.filter,.page-controls button {
+  border: 1px solid #373b44; background: #1e2128; border-radius: 8px; padding: 8px 12px;
+  font: inherit; font-size: 13px; font-weight: 500; color: #e0e2e8;
+}
+.activity select { cursor: pointer; padding-right: 8px }
+.activity-footer,.page-controls { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap }
+.calendar { margin: 20px 0 14px; display: grid; row-gap: 15px }
+.calendar-block {
+  display: grid; grid-template-columns: 33px repeat(var(--weeks), minmax(0,1fr));
+  grid-template-rows: 20px repeat(7,auto); gap: 4px; align-items: center;
+  color: var(--muted); font-size: 12px; line-height: 1;
+}
+.calendar-block span { pointer-events: none }
+.calendar button,.legend i { border-radius: 3px; background: #2a2e37; padding: 0; aspect-ratio: 1 }
+.calendar button { width: 100%; border: 1px solid #ffffff06 }
+.calendar button:is(:hover,:focus-visible) { outline: 1px solid #fff; outline-offset: 1px }
+.legend { display: flex; align-items: center; color: var(--muted); font-size: 12px; gap: 4px }
+.legend i { width: 13px }
+.legend i:first-child { margin-left: 4px }
+.legend i:last-child { margin-right: 4px }
+.activity [data-level="1"] { background: #164d3e }
+.activity [data-level="2"] { background: #21815e }
+.activity [data-level="3"] { background: #34b987 }
+.activity [data-level="4"] { background: #7bf3b6 }
+.day-tip {
+  position: absolute; z-index: 1; pointer-events: none; padding: 7px 11px; border: 1px solid #454953;
+  background: #0c0e11; color: #fafafa; font-size: 12px; border-radius: 7px; box-shadow: 0 4px 12px #0006;
+}
+.filter { display: flex; align-items: center; gap: 8px; width: min(290px,100%); color: var(--muted) }
+.filter svg { width: 17px }
+.filter:focus-within { border-color: var(--accent) }
+.problem-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); column-gap: 36px; margin: 18px 0 0; padding: 0 }
+.problem-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere }
+.problem-list svg { width: 17px; color: #61d5a9 }
+.problem-list strong { font-size: 14px; font-weight: 550; letter-spacing: 0 }
+.problem-list span { display: block; color: var(--muted); font-size: 12px; margin-top: 1px }
+.page-controls { border-top: 1px solid var(--rule); padding-top: 15px }
+.page-controls button:not(:disabled):hover { background: #33363e }
+.page-controls button:disabled { opacity: .45; cursor: default }
+.page-controls button + button { margin-left: 4px }
 .landing { background: radial-gradient(ellipse 58% 48% at 50% 46%, #40231766, transparent),var(--bg) }
 .landing main { display: grid; place-items: center; min-height: calc(100svh - 77px) }
 .lookup { text-align: center; width: min(600px,100%); padding-block: 48px }
@@ -146,6 +192,7 @@ small, .table-panel:not(.expanded) tbody tr:nth-child(n+6) { display: none }
   .actions { margin-left: 0 }
   .metric { padding: 18px 15px }
   .metrics,.analysis { gap: 12px; margin-bottom: 12px }
+  .activity,.problems { margin-bottom: 12px }
   .label { font-size: 13px; gap: 6px }
   .value { font-size: 28px }
   .topbar form { width: 45% }
@@ -160,10 +207,20 @@ small, .table-panel:not(.expanded) tbody tr:nth-child(n+6) { display: none }
   .meta { gap: 4px 8px; font-size: 12px; margin-top: 6px }
   .meta span + span::before { margin-right: 3px }
   .metrics { grid-template-columns: repeat(2,1fr) }
+  .metric[href] { position: relative }
+  .metric[href] .label svg:last-child { position: absolute; bottom: 22px; right: 15px }
   .actions { width: 100%; gap: 8px; margin-top: 4px }
   .actions a { padding: 9px 10px; justify-content: center; flex: 1 }
   .panel { border-radius: 13px }
   .history,.rankings,.table-panel h2 { padding: 16px }
+  .activity,.problems { padding: 16px }
+  .calendar-block { gap: 3px; grid-template-columns: 27px repeat(var(--weeks), minmax(0,1fr)); font-size: 11px }
+  .calendar button { border-radius: 2px }
+  .filter { width: 100% }
+  .filter input { font-size: 16px }
+  .problem-list { grid-template-columns: 1fr }
+  .page-controls button,.activity select { font-size: 12px; padding: 7px 8px }
+  .subtext,.page-controls { font-size: 12px }
   .rank { display: block; font-size: 12px }
   .rank span { width: 32px; height: 32px; margin-bottom: 8px }
   .rank strong { font-size: 19px }

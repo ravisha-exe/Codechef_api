@@ -50,3 +50,17 @@ test('no contest history and invalid input have usable HTML states', async () =>
   assert.equal(invalid.status, 400);
   assert.match(await invalid.text(), /&quot;&gt;&lt;script&gt;/);
 });
+
+test('renders only public titles, escapes problem data and keeps the published total', async () => {
+  const page = await route('GET', '/api/codechef/ada', 'text/html', async () => ({
+    profile: { username: 'ada', total_problems_solved: 3 },
+    problems: [{ contest: 'Finals & Qualifiers', problems: ['A < B', '<script>alert(1)</script>'] }],
+    submissions: { '2026-04-08': 7 },
+  }));
+  const body = await page.text();
+  assert.match(body, /2 listed by CodeChef · 3 total solved/);
+  assert.match(body, /Finals &amp; Qualifiers/);
+  assert.match(body, /A &lt; B/);
+  assert.doesNotMatch(body, /<script>alert/);
+  assert.match(body, /id="daily-counts">\{"2026-04-08":7\}/);
+});

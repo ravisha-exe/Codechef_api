@@ -52,3 +52,19 @@ test('rejects unrelated pages and corrupt contest JSON', () => {
     assert.throws(() => parseProfile(page, 'ada.dev'), { code: 'profile_format_changed' });
   }
 });
+
+test('normalizes daily submission dates without dropping leap days or zero counts', () => {
+  const data = parseProfile(details + `<script>var userDailySubmissionsStats = [
+    {"date":"2024-2-29","value":3},{"date":"2024-03-01","value":"9"},
+    {"date":"2024-3-1","value":1},{"date":"2024-3-2","value":0}
+  ];</script>`, 'ada.dev');
+  assert.deepEqual(data.submissions, { '2024-02-29': 3, '2024-03-01': 10, '2024-03-02': 0 });
+});
+
+test('keeps missing and invalid heatmap data distinct from an empty history', () => {
+  const read = rows => parseProfile(details + '<script>let userDailySubmissionsStats = ' + rows + ';</script>', 'ada.dev');
+  assert.deepEqual(read('[]').submissions, {});
+  assert.equal(parseProfile(details, 'ada.dev').submissions, null);
+  assert.equal(read('[{"date":"2025-2-29","value":1}]').submissions, null);
+  assert.equal(read('[bad]').submissions, null);
+});

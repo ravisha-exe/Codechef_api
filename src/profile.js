@@ -62,6 +62,31 @@ function contestProblems($, headings) {
   }));
 }
 
+function submissionDays($) {
+  for (const script of $('script').toArray()) {
+    const match = /\buserDailySubmissionsStats\s*=\s*(\[[\s\S]*?\])\s*;/.exec($(script).text());
+    if (!match) continue;
+    let rows;
+    try {
+      rows = JSON.parse(match[1]);
+    } catch {
+      return null;
+    }
+    const days = {};
+    for (const row of rows) {
+      const parts = /^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(row?.date);
+      const count = integer(row?.value);
+      if (!parts || !Number.isSafeInteger(count)) return null;
+      const key = parts[1] + '-' + parts[2].padStart(2, '0') + '-' + parts[3].padStart(2, '0');
+      const date = new Date(key);
+      if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== key) return null;
+      days[key] = (days[key] ?? 0) + count;
+    }
+    return days;
+  }
+  return null;
+}
+
 export function parseProfile(html, expectedHandle) {
   const $ = load(html);
   const details = $('.user-details-container').first();
@@ -103,5 +128,6 @@ export function parseProfile(html, expectedHandle) {
     },
     contests: contestHistory($),
     problems: contestProblems($, headings),
+    submissions: submissionDays($),
   };
 }

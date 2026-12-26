@@ -1,5 +1,6 @@
 import { styles } from './styles.js';
 import { chartScript } from './chart.js';
+import { heatmapScript, problemScript } from './activity.js';
 
 const icons = {
   search: '<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
@@ -84,11 +85,12 @@ function number(value, prefix = '') {
   return Number.isFinite(value) ? prefix + numbers.format(value) : '—';
 }
 
-function metric(label, value, glyph, color, extra = '') {
-  return `<div class="metric panel ${color}">
-    <div class="label">${icon(glyph)}${label}</div>
+function metric(label, value, glyph, color, extra = '', link = '') {
+  const contents = `<div class="label">${icon(glyph)}${label}${link ? icon('arrow') : ''}</div>
     <div class="value">${number(value)}${extra}</div>
-  </div>`;
+  `;
+  return link ? `<a class="metric panel ${color}" href="${link}">${contents}</a>`
+    : `<div class="metric panel ${color}">${contents}</div>`;
 }
 
 function changeBadge(change) {
@@ -101,14 +103,16 @@ function rankRow(label, value, glyph) {
   return `<div class="rank"><span>${icon(glyph)}</span><div>${label}<strong>${number(value, '#')}</strong></div></div>`;
 }
 
+function scriptData(value) {
+  return JSON.stringify(value).replaceAll('<', '\\u003c');
+}
+
 function chart(contests) {
   const rated = contests.filter(c => Number.isFinite(c.rating));
   if (!rated.length) return `<section class="panel history"><h2>Rating history</h2>
     <p class="empty">No rated contests to plot yet.</p></section>`;
   const options = [5, 10].filter(n => rated.length > n).map(n =>
     `<button type="button" data-count="${n}" aria-pressed="false">Last ${n}</button>`).join('');
-  // Keep profile text inside the data block even if it contains HTML tags.
-  const series = JSON.stringify(rated).replaceAll('<', '\\u003c');
   return `<section class="panel history">
     <div class="section-title">
       <h2>Rating history</h2>
@@ -119,8 +123,59 @@ function chart(contests) {
       <canvas tabindex="0" role="img" aria-label="Contest ratings in chronological order. Use the left and right arrow keys to explore each contest."></canvas>
       <div class="tip" role="status" hidden></div>
     </div>
-    <script type="application/json" id="series">${series}</script>
+    <script type="application/json" id="series">${scriptData(rated)}</script>
     <script>${chartScript}</script>
+  </section>`;
+}
+
+function heatmap(days) {
+  if (!days) return `<section class="panel activity"><h2>Submission heatmap</h2>
+    <p class="subtext">Daily submission counts are unavailable for this profile.</p></section>`;
+  return `<section class="panel activity" id="submissions">
+    <div class="section-title">
+      <h2>Submission heatmap</h2>
+      <select id="period" aria-label="Submission period"><option value="rolling">Last 365 days</option></select>
+    </div>
+    <div class="calendar" aria-label="Daily submissions" role="group"></div>
+    <div class="day-tip" role="status" hidden></div>
+    <div class="activity-footer">
+      <p class="subtext" id="activity-summary" aria-live="polite"></p>
+      <div class="legend">Less <i></i><i data-level="1"></i><i data-level="2"></i><i data-level="3"></i><i data-level="4"></i> More</div>
+    </div>
+    <script type="application/json" id="daily-counts">${scriptData(days)}</script>
+    <script>${heatmapScript}</script>
+  </section>`;
+}
+
+function problemList(groups, total) {
+  const items = [];
+  for (const group of (groups ?? []).slice().reverse()) {
+    const contest = group.contest.replace(/\s*\(Rated[^)]*\)$/i, '');
+    for (const title of group.problems) {
+      items.push(`<li>${icon('solved')}<div><strong>${escape(title)}</strong><span>${escape(contest)}</span></div></li>`);
+    }
+  }
+  const heading = '<h2>Solved problems</h2>';
+  if (!items.length) {
+    const message = total === 0 ? 'No problems solved yet.' : 'CodeChef has not listed any problem names on this profile.';
+    return `<section class="panel problems" id="problems">${heading}<p class="subtext">${message}</p></section>`;
+  }
+  const count = total == null ? '' : ' · ' + number(total) + ' total solved';
+  return `<section class="panel problems" id="problems">
+    <div class="section-title">
+      <div>${heading}<p class="subtext">${number(items.length)} listed by CodeChef${count}</p></div>
+      <label class="filter">${icon('search')}
+        <input type="search" id="problem-search" aria-label="Search problems or contests"
+          placeholder="Search problems or contests" autocomplete="off" spellcheck="false">
+      </label>
+    </div>
+    <ul class="problem-list">${items.join('')}</ul>
+    <div class="page-controls">
+      <span role="status" id="result-count"></span>
+      <div><button type="button" id="prev-page">Previous</button>
+        <button type="button" id="next-page">Next</button></div>
+    </div>
+    <script>${problemScript}</script>
   </section>`;
 }
 
@@ -152,7 +207,7 @@ function contestTable(contests) {
   </section>`;
 }
 
-export function dashboard({ profile, contests }) {
+export function dashboard({ profile, contests, problems, submissions }) {
   const name = profile.name || profile.username;
   const initials = name.split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('').toUpperCase();
   const records = (contests ?? []).map((item, i) => {
@@ -182,7 +237,7 @@ export function dashboard({ profile, contests }) {
     <div class="metrics">
       ${metric('Current rating', profile.rating, 'trend', 'orange', change)}
       ${metric('Highest rating', profile.highest_rating, 'trophy', 'gold')}
-      ${metric('Problems solved', profile.total_problems_solved, 'solved', 'mint')}
+      ${metric('Problems solved', profile.total_problems_solved, 'solved', 'mint', '', '#problems')}
       ${metric('Contests', profile.contests_participated, 'calendar', 'purple')}
     </div>
     <div class="analysis">
@@ -194,5 +249,7 @@ export function dashboard({ profile, contests }) {
         ${rankRow('Best contest rank', ranks.length ? Math.min(...ranks) : null, 'medal')}
       </section>
     </div>
+    ${heatmap(submissions)}
+    ${problemList(problems, profile.total_problems_solved)}
     ${contestTable(records)}`);
 }
