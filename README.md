@@ -4,9 +4,10 @@ A read-only Node.js service for public CodeChef profiles. One handle lookup supp
 
 ## Public API
 
-Enter a handle on the [profile lookup page](https://codechef-api.devhubx.workers.dev/) or replace `tourist` in the public endpoints below. No API key is required.
+Enter a handle on the [profile lookup page](https://codechef-api.devhubx.workers.dev/) to open a shareable dashboard. Explore each point in the rating history by hovering, tapping or using the arrow keys. The chart spaces contests in order of participation. The table lists dates, ranks, ratings and changes. No API key is required.
 
-- [Profile JSON](https://codechef-api.devhubx.workers.dev/api/codechef/tourist)
+- [Profile dashboard](https://codechef-api.devhubx.workers.dev/api/codechef/tourist)
+- [Profile JSON](https://codechef-api.devhubx.workers.dev/api/codechef/tourist?format=json)
 - [Contest history](https://codechef-api.devhubx.workers.dev/api/codechef/tourist/contests)
 - [Solved problems](https://codechef-api.devhubx.workers.dev/api/codechef/tourist/problems)
 
@@ -22,6 +23,8 @@ npm start
 Open [the sample profile](http://127.0.0.1:3000/api/codechef/tourist). The process listens on `127.0.0.1:3000` by default. Set `HOST` and `PORT` to choose a different bind address or port. Press Ctrl+C to stop a foreground server.
 
 ## Endpoints
+
+The profile route serves the dashboard to browsers requesting `text/html`. API callers can use the default `fetch` or `curl` headers, send `Accept: application/json`, or append `?format=json` to access the same stats as JSON in any browser. The contest and problem routes always return JSON.
 
 | GET route | Response |
 | --- | --- |
