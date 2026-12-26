@@ -1,0 +1,65 @@
+# CodeChef Profile API
+
+A read-only Node.js service for public CodeChef profiles. One handle lookup supplies the profile summary, contest rating history and problems grouped by contest.
+
+## Public API
+
+Enter a handle on the [profile lookup page](https://codechef-api.devhubx.workers.dev/) or replace `tourist` in the public endpoints below. No API key is required.
+
+- [Profile JSON](https://codechef-api.devhubx.workers.dev/api/codechef/tourist)
+- [Contest history](https://codechef-api.devhubx.workers.dev/api/codechef/tourist/contests)
+- [Solved problems](https://codechef-api.devhubx.workers.dev/api/codechef/tourist/problems)
+
+## Run locally
+
+Install Node.js 24.13 or later, open a terminal in the directory containing `package.json`, and run
+
+```sh
+npm ci
+npm start
+```
+
+Open [the sample profile](http://127.0.0.1:3000/api/codechef/tourist). The process listens on `127.0.0.1:3000` by default. Set `HOST` and `PORT` to choose a different bind address or port. Press Ctrl+C to stop a foreground server.
+
+## Endpoints
+
+| GET route | Response |
+| --- | --- |
+| `/api/codechef/{username}` | Canonical username and profile URL, display name, country, current and highest contest rating, stars, division, global and country ranks, participation count and total problems solved |
+| `/api/codechef/{username}/contests` | Contest code, name, end date, rating and rank for each entry in the published rating history |
+| `/api/codechef/{username}/problems` | Published solved total and problem names grouped by contest where listed |
+| `/health` | Local service status |
+
+For example, read the current rating in JavaScript with
+
+```js
+const response = await fetch('http://127.0.0.1:3000/api/codechef/tourist');
+const data = await response.json();
+if (!response.ok) throw new Error(data.error.message);
+console.log(data.username, data.rating);
+```
+
+Numeric fields use JSON numbers. Missing values and inactive ranks appear as `null`. A published empty list appears as `[]`, and an unavailable list appears as `null`. Contest dates retain the date and time text displayed by CodeChef. The solved total comes directly from the public profile and can include activity outside the listed contests.
+
+The service follows profile renames and caches successful lookups per requested handle for five minutes. All three data routes share the cache. This unofficial API reads public profile HTML and requires internet access to CodeChef. Changes to that page can require a parser update.
+
+## Errors
+
+Failures return JSON such as `{"error":{"code":"user_not_found","message":"CodeChef profile not found."}}`.
+
+| HTTP status | Meaning |
+| --- | --- |
+| 400 | Invalid handle |
+| 404 | Missing user or unknown route |
+| 405 | Unsupported method |
+| 502 | Upstream error or unreadable profile page |
+| 503 | This service or CodeChef is busy |
+| 504 | CodeChef request timed out |
+
+## Tests
+
+Run `npm test` for offline parser, upstream handling, cache and HTTP route tests.
+
+## Deploy to Cloudflare Workers
+
+Run `npm ci` and `npm run build` to build the Worker. With your Cloudflare CLI account signed in, run `npm run deploy` to publish. The Worker uses the same request handler and parser as the local server and caches successful profile lookups for five minutes per edge location.
