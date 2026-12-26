@@ -162,6 +162,10 @@ h2 + .subtext { margin-top: 6px }
 .problem-list li { display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--rule); overflow-wrap: anywhere }
 .problem-list svg { width: 17px; color: #61d5a9 }
 .problem-list strong { font-size: 14px; font-weight: 550; letter-spacing: 0 }
+.problem-list a { font-size: 14px; font-weight: 550; color: #91dbbd; text-decoration: underline; text-underline-offset: 3px }
+.problem-list a:hover { color: #bcf9df }
+#link-status { margin-block: 10px }
+#retry-links { color: var(--accent); padding: 4px 0 12px }
 .problem-list span { display: block; color: var(--muted); font-size: 12px; margin-top: 1px }
 .page-controls { border-top: 1px solid var(--rule); padding-top: 15px }
 .page-controls button:not(:disabled):hover { background: #33363e }

@@ -10,6 +10,10 @@ The submission heatmap shows the last 365 days by default. Select a calendar yea
 
 Select **Problems solved** to jump to the searchable list. Search by title or contest name and use Previous and Next to browse the results. The dashboard shows both the number of titles listed on the public profile and the overall solved count reported by CodeChef.
 
+Problem links load from public contest catalogues and accepted submission history. Accepted problems missing from the profile are merged by problem code. Click a title to open its CodeChef page. A reported solved total can exceed the unique problems identifiable in these public sources. The dashboard displays that difference and provides a retry when links are temporarily unavailable.
+
+The `/api/codechef/{username}/problem-details` endpoint returns `items` with code, name, contest and URL, plus unresolved profile titles and a completeness flag. Lookups scan up to 16 recent-history pages with a bounded request budget and a 25-second deadline. Results cache at the edge for up to 30 minutes, with shorter caching for unresolved links.
+
 - [Profile dashboard](https://codechef-api.devhubx.workers.dev/api/codechef/tourist)
 - [Profile JSON](https://codechef-api.devhubx.workers.dev/api/codechef/tourist?format=json)
 - [Contest history](https://codechef-api.devhubx.workers.dev/api/codechef/tourist/contests)

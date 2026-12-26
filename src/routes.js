@@ -1,5 +1,6 @@
 import { ApiError, validHandle } from './profile.js';
 import { lookupPage, dashboard } from './homepage.js';
+import { resolveSolved } from './solved.js';
 
 const headers = { 'Access-Control-Allow-Origin': '*', 'Cache-Control': 'no-store', Vary: 'Accept' };
 const endpoints = ['/health', '/api/codechef/{username}', '/api/codechef/{username}/contests',
@@ -21,7 +22,7 @@ function checkUsername(value) {
   return value;
 }
 
-export async function route(method, target, accept, lookup) {
+export async function route(method, target, accept, lookup, solved = resolveSolved) {
   const [path, query] = target.split('?', 2);
   const params = new URLSearchParams(query);
   const browser = params.get('format') !== 'json' &&
@@ -47,7 +48,7 @@ export async function route(method, target, accept, lookup) {
       return browser ? html(lookupPage()) : json({ endpoints });
     }
     if (path === '/health') return json({ status: 'ok' });
-    const match = /^\/api\/codechef\/([^/]+)(?:\/(contests|problems))?\/?$/.exec(path);
+    const match = /^\/api\/codechef\/([^/]+)(?:\/(contests|problems|problem-details))?\/?$/.exec(path);
     if (!match) throw new ApiError(404, 'route_not_found', 'Unknown endpoint.');
     showPage = browser && !match[2];
     try {
@@ -58,6 +59,7 @@ export async function route(method, target, accept, lookup) {
     const data = await lookup(checkUsername(input));
     if (showPage) return html(dashboard(data));
     const { username, total_problems_solved } = data.profile;
+    if (match[2] === 'problem-details') return json({username, total_problems_solved, ...await solved(data)});
     if (match[2] === 'contests') return json({ username, contests: data.contests });
     if (match[2] === 'problems') return json({ username, total_problems_solved, by_contest: data.problems });
     return json(data.profile);

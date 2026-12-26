@@ -147,7 +147,7 @@ function heatmap(days) {
   </section>`;
 }
 
-function problemList(groups, total) {
+function problemList(groups, total, username) {
   const items = [];
   for (const group of (groups ?? []).slice().reverse()) {
     const contest = group.contest.replace(/\s*\(Rated[^)]*\)$/i, '');
@@ -161,15 +161,17 @@ function problemList(groups, total) {
     return `<section class="panel problems" id="problems">${heading}<p class="subtext">${message}</p></section>`;
   }
   const count = total == null ? '' : ' · ' + number(total) + ' total solved';
-  return `<section class="panel problems" id="problems">
+  return `<section class="panel problems" id="problems" data-endpoint="/api/codechef/${encodeURIComponent(username)}/problem-details">
     <div class="section-title">
-      <div>${heading}<p class="subtext">${number(items.length)} listed by CodeChef${count}</p></div>
+      <div>${heading}<p class="subtext" id="problem-summary">${number(items.length)} listed by CodeChef${count}</p></div>
       <label class="filter">${icon('search')}
         <input type="search" id="problem-search" aria-label="Search problems or contests"
           placeholder="Search problems or contests" autocomplete="off" spellcheck="false">
       </label>
     </div>
     <ul class="problem-list">${items.join('')}</ul>
+    <p class="subtext" id="link-status" role="status">Checking submission history and loading problem links…</p>
+    <button type="button" id="retry-links" hidden>Retry problem links</button>
     <div class="page-controls">
       <span role="status" id="result-count"></span>
       <div><button type="button" id="prev-page">Previous</button>
@@ -250,6 +252,6 @@ export function dashboard({ profile, contests, problems, submissions }) {
       </section>
     </div>
     ${heatmap(submissions)}
-    ${problemList(problems, profile.total_problems_solved)}
+    ${problemList(problems, profile.total_problems_solved, profile.username)}
     ${contestTable(records)}`);
 }

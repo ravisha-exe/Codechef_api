@@ -136,7 +136,7 @@ export const problemScript = `
   const results = document.getElementById('result-count');
   const previous = document.getElementById('prev-page');
   const next = document.getElementById('next-page');
-  const items = Array.from(list.children);
+  let items = Array.from(list.children);
   const pageSize = 12;
   let matches = items;
   let start = 0;
@@ -150,12 +150,13 @@ export const problemScript = `
     previous.parentElement.hidden = matches.length <= pageSize;
   }
 
-  input.addEventListener('input', () => {
+  function filter() {
     const query = input.value.trim().toLowerCase();
     matches = items.filter(item => item.textContent.toLowerCase().includes(query));
     start = 0;
     render();
-  });
+  }
+  input.addEventListener('input', filter);
   function changePage(step) {
     start += step * pageSize;
     render();
@@ -165,5 +166,49 @@ export const problemScript = `
   previous.addEventListener('click', () => changePage(-1));
   next.addEventListener('click', () => changePage(1));
   render();
+
+  const status = document.getElementById('link-status');
+  const retry = document.getElementById('retry-links');
+  async function loadLinks() {
+    retry.hidden = true;
+    status.textContent = 'Checking submission history and loading problem links…';
+    try {
+      const response = await fetch(document.getElementById('problems').dataset.endpoint, {
+        headers: { Accept: 'application/json' }, signal: AbortSignal.timeout(40000),
+      });
+      if (!response.ok) throw new Error('Could not load problem links.');
+      const data = await response.json();
+      if (!data.items.length) throw new Error('Problem links are temporarily unavailable.');
+      items = [...data.items, ...data.unresolved].map(item => {
+        const li = document.createElement('li');
+        const text = document.createElement('div');
+        const title = document.createElement(item.url ? 'a' : 'strong');
+        title.textContent = item.name;
+        if (item.url) {
+          title.href = item.url;
+          title.target = '_blank';
+          title.rel = 'noopener noreferrer';
+        }
+        const detail = document.createElement('span');
+        detail.textContent = item.contest + (item.code ? ' · ' + item.code : '');
+        text.append(title, detail);
+        li.append(text);
+        return li;
+      });
+      document.getElementById('problem-summary').textContent = items.length +
+        ' verified problems · ' + data.total_problems_solved + ' total reported by CodeChef';
+      status.textContent = data.complete ? '' : data.unresolved.length ?
+        'Some problem links are temporarily unavailable. Try again shortly.' :
+        'CodeChef reports ' + data.total_problems_solved + ' solved. Public profiles and accepted submissions identify ' +
+        data.items.length + ' unique problems.';
+      retry.hidden = data.unresolved.length === 0;
+      filter();
+    } catch (error) {
+      status.textContent = 'Problem links could not be loaded. Your profile list is shown above.';
+      retry.hidden = false;
+    }
+  }
+  retry.addEventListener('click', loadLinks);
+  loadLinks();
 })();
 `;
