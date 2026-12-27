@@ -6,7 +6,7 @@ export default {
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     async function lookup(handle) {
-      const key = new URL('/_profile-cache/v2/' + handle.toLowerCase(), url.origin).href;
+      const key = new URL('/_profile-cache/v3/' + handle.toLowerCase(), url.origin).href;
       const cached = await caches.default.match(key);
       if (cached) return cached.json();
       const data = await fetchProfile(handle);

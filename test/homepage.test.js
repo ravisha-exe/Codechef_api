@@ -29,7 +29,7 @@ test('browser profile renders the chart safely and API clients receive JSON', as
   assert.match(body, /<canvas/);
   assert.match(body, /\+60/);
   assert.doesNotMatch(body, /<p>unsafe/);
-  const series = JSON.parse(body.match(/id="series">(.+?)<\/script>/)[1]);
+  const series = JSON.parse(body.match(/class="series">(.+?)<\/script>/)[1]);
   assert.deepEqual(series.map(point => point.rating), [1560, 1620]);
   for (const accept of ['application/json', '*/*', 'text/html;q=0', undefined]) {
     const api = await route('GET', path, accept, lookup);

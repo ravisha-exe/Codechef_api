@@ -75,6 +75,11 @@ h1 { font-size: clamp(24px, 2.4vw, 32px) }
 .actions a:last-child:hover { background: #33363e }
 .metrics,.analysis { display: grid; gap: 18px; margin-bottom: 18px }
 .metrics { grid-template-columns: repeat(4, minmax(0,1fr)) }
+.contest-counts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; margin-bottom: 18px }
+.contest-summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 22px }
+.contest-summary span { color: var(--muted); font-size: 14px }
+.contest-summary strong { font-size: 27px }
+.table-panel + .table-panel { margin-top: 18px }
 .panel { background: var(--panel); border: 1px solid var(--rule); border-radius: 16px; min-width: 0 }
 .metric { padding: 20px 23px }
 .label { font-size: 14px; gap: 10px; color: #c4c6ce; font-weight: 500 }
@@ -202,6 +207,9 @@ h2 + .subtext { margin-top: 6px }
   .topbar form { width: 45% }
 }
 @media (max-width: 720px) {
+  .contest-counts { gap: 12px; margin-bottom: 12px }
+  .contest-summary { padding: 14px; flex-direction: column; align-items: flex-start }
+  .contest-summary span { font-size: 12px }
   .topbar { height: auto; gap: 16px; flex-wrap: wrap; padding: 16px 0 }
   .topbar form { width: 100%; order: 3 }
   .topbar .docs { margin-left: auto }

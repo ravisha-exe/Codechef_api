@@ -4,6 +4,8 @@ A read-only Node.js service for public CodeChef profiles. One handle lookup supp
 
 ## Public API
 
+The dashboard shows normal and Monday DSA contests in separate rating graphs and history tables. Total contests adds their published participation counts. Normal ratings also include older CodeChef contest formats when present in a profile.
+
 Enter a handle on the [profile lookup page](https://codechef-api.devhubx.workers.dev/) to open a shareable dashboard. Explore each point in the rating history by hovering, tapping or using the arrow keys. The chart spaces contests in order of participation. The table lists dates, ranks, ratings and changes. No API key is required.
 
 The submission heatmap shows the last 365 days by default. Select a calendar year or hover, tap or focus a day to see its submission count. Each square counts all submissions that CodeChef reports for that day. More intense greens start at 1, 4, 8 and 12 submissions.

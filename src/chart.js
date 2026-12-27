@@ -1,11 +1,12 @@
 export const chartScript = String.raw`
 (() => {
-  const all = JSON.parse(document.getElementById('series').textContent);
-  const plot = document.querySelector('.plot');
+  const section = document.currentScript.closest('section');
+  const all = JSON.parse(section.querySelector('.series').textContent);
+  const plot = section.querySelector('.plot');
   const canvas = plot.querySelector('canvas');
   const ctx = canvas.getContext('2d');
   const tip = plot.querySelector('.tip');
-  const ranges = document.querySelectorAll('.ranges button');
+  const ranges = section.querySelectorAll('.ranges button');
   const accent = '#ff874c';
   let points = all;
   let selected = null;

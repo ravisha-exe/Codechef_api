@@ -99,23 +99,23 @@ function changeBadge(change) {
   return `<span class="change ${style}">${change > 0 ? '+' : ''}${change}</span>`;
 }
 
-function rankRow(label, value, glyph) {
-  return `<div class="rank"><span>${icon(glyph)}</span><div>${label}<strong>${number(value, '#')}</strong></div></div>`;
+function rankRow(label, value, glyph, prefix = '#') {
+  return `<div class="rank"><span>${icon(glyph)}</span><div>${label}<strong>${number(value, prefix)}</strong></div></div>`;
 }
 
 function scriptData(value) {
   return JSON.stringify(value).replaceAll('<', '\\u003c');
 }
 
-function chart(contests) {
+function chart(contests, title = 'Normal contest ratings') {
   const rated = contests.filter(c => Number.isFinite(c.rating));
-  if (!rated.length) return `<section class="panel history"><h2>Rating history</h2>
+  if (!rated.length) return `<section class="panel history"><h2>${title}</h2>
     <p class="empty">No rated contests to plot yet.</p></section>`;
   const options = [5, 10].filter(n => rated.length > n).map(n =>
     `<button type="button" data-count="${n}" aria-pressed="false">Last ${n}</button>`).join('');
   return `<section class="panel history">
     <div class="section-title">
-      <h2>Rating history</h2>
+      <h2>${title}</h2>
       ${options ? `<div class="ranges" role="group" aria-label="Contests to plot">${options}
         <button type="button" data-count="0" aria-pressed="true">All</button></div>` : ''}
     </div>
@@ -123,7 +123,7 @@ function chart(contests) {
       <canvas tabindex="0" role="img" aria-label="Contest ratings in chronological order. Use the left and right arrow keys to explore each contest."></canvas>
       <div class="tip" role="status" hidden></div>
     </div>
-    <script type="application/json" id="series">${scriptData(rated)}</script>
+    <script type="application/json" class="series">${scriptData(rated)}</script>
     <script>${chartScript}</script>
   </section>`;
 }
@@ -181,7 +181,7 @@ function problemList(groups, total, username) {
   </section>`;
 }
 
-function contestTable(contests) {
+function contestTable(contests, heading = 'Normal contest history') {
   if (!contests.length) return '';
   const rows = contests.slice().reverse().map(contest => {
     const title = String(contest.name || contest.code).replace(/\s*\(Rated[^)]*\)$/i, '');
@@ -193,30 +193,38 @@ function contestTable(contests) {
       <td>${number(contest.rating)}</td><td>${changeBadge(contest.delta) || '—'}</td></tr>`;
   });
   return `<section class="panel table-panel">
-    <h2>Contest history</h2>
+    <h2>${heading}</h2>
     <table><thead><tr><th>Contest</th><th>Date</th><th>Rank</th><th>Rating</th><th>Change</th></tr></thead>
     <tbody>${rows.join('')}</tbody></table>
     ${rows.length > 5 ? `<button class="more" aria-expanded="false" type="button">Show all ${rows.length} contests</button>
     <script>
-      const more = document.querySelector('.more');
+      (() => {
+      const more = document.currentScript.previousElementSibling;
       more.addEventListener('click', () => {
         const open = more.closest('section').classList.toggle('expanded');
         more.setAttribute('aria-expanded', String(open));
         more.textContent = open ? 'Show fewer contests' : 'Show all ${rows.length} contests';
         if (!open) more.closest('section').scrollIntoView({ block: 'nearest' });
       });
+      })();
     </script>` : ''}
   </section>`;
 }
 
-export function dashboard({ profile, contests, problems, submissions }) {
+function withChanges(contests) {
+  return (contests ?? []).map((item, i) => {
+    const previous = contests[i - 1]?.rating;
+    return { ...item, delta: Number.isFinite(previous) && Number.isFinite(item.rating) ? item.rating - previous : null };
+  });
+}
+
+export function dashboard({ profile, contests, problems, submissions, dsa }) {
   const name = profile.name || profile.username;
   const initials = name.split(/\s+/).slice(0, 2).map(part => Array.from(part)[0]).join('').toUpperCase();
-  const records = (contests ?? []).map((item, i) => {
-    const previous = contests[i - 1]?.rating;
-    const delta = Number.isFinite(previous) && Number.isFinite(item.rating) ? item.rating - previous : null;
-    return { ...item, delta };
-  });
+  const records = withChanges(contests);
+  const dsaRecords = withChanges(dsa?.contests);
+  const normalCount = profile.contests_participated;
+  const totalCount = Number.isFinite(normalCount) && Number.isFinite(dsa?.count) ? normalCount + dsa.count : null;
   const ranks = records.map(item => item.rank).filter(rank => rank > 0);
   const last = records.at(-1);
   const change = last && last.rating === profile.rating ? changeBadge(last.delta) : '';
@@ -232,7 +240,6 @@ export function dashboard({ profile, contests, problems, submissions }) {
         </div>
       </div>
       <div class="actions">
-        <a href="?format=json">${icon('code')} View JSON</a>
         <a href="${escape(profile.profile_url)}">CodeChef profile ${icon('external')}</a>
       </div>
     </section>
@@ -240,7 +247,11 @@ export function dashboard({ profile, contests, problems, submissions }) {
       ${metric('Current rating', profile.rating, 'trend', 'orange', change)}
       ${metric('Highest rating', profile.highest_rating, 'trophy', 'gold')}
       ${metric('Problems solved', profile.total_problems_solved, 'solved', 'mint', '', '#problems')}
-      ${metric('Contests', profile.contests_participated, 'calendar', 'purple')}
+      ${metric('Total contests', totalCount, 'calendar', 'purple')}
+    </div>
+    <div class="contest-counts">
+      <div class="panel contest-summary"><span>Normal contests · Wednesday</span><strong>${number(normalCount)}</strong></div>
+      <div class="panel contest-summary"><span>DSA contests · Monday</span><strong>${number(dsa?.count)}</strong></div>
     </div>
     <div class="analysis">
       ${chart(records)}
@@ -251,7 +262,17 @@ export function dashboard({ profile, contests, problems, submissions }) {
         ${rankRow('Best contest rank', ranks.length ? Math.min(...ranks) : null, 'medal')}
       </section>
     </div>
+    <div class="analysis">
+      ${chart(dsaRecords, 'Monday DSA ratings')}
+      <section class="panel rankings">
+        <h2>Monday DSA stats</h2>
+        ${rankRow('Current rating', dsa?.rating, 'trend', '')}
+        ${rankRow('Highest rating', dsa?.highest_rating, 'trophy', '')}
+        ${rankRow('Contests participated', dsa?.count, 'calendar', '')}
+      </section>
+    </div>
     ${heatmap(submissions)}
     ${problemList(problems, profile.total_problems_solved, profile.username)}
-    ${contestTable(records)}`);
+    ${contestTable(records)}
+    ${contestTable(dsaRecords, 'Monday DSA contest history')}`);
 }

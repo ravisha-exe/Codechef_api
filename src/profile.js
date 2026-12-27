@@ -52,6 +52,22 @@ function contestHistory($) {
   return null;
 }
 
+function dsaHistory($) {
+  for (const script of $('script').toArray()) {
+    const match = /jQuery\.extend\(Drupal\.settings,\s*(\{[^\n]*\})\s*\);/.exec($(script).text());
+    if (!match) continue;
+    try {
+      const rows = JSON.parse(match[1]).date_versus_rating?.dsa_monday;
+      if (!Array.isArray(rows)) return null;
+      return rows.map(row => ({
+        code: row.code, name: row.name ?? null, end_date: row.end_date ?? null,
+        rating: integer(row.rating), rank: integer(row.rank),
+      }));
+    } catch { return null; }
+  }
+  return null;
+}
+
 function contestProblems($, headings) {
   const heading = headings.filter((_, el) => /^Contests\s*\(/i.test(clean($(el).text()))).first();
   if (!heading.length) return null;
@@ -108,6 +124,9 @@ export function parseProfile(html, expectedHandle) {
     .find(title => /^Total Problems Solved\b/i.test(title));
   const total = integer(solvedHeading?.match(/:\s*([\d,]+)/)?.[1]);
   const contestCount = integer(details.find('.contest-participated-count b').first().text());
+  const dsaContests = dsaHistory($);
+  const dsaCount = integer($('#rating-graph-section-dsa-monday .contest-participated-count b').text()) ?? dsaContests?.length ?? null;
+  const dsaBlock = $('#rating-block-dsa-monday');
   const ratingText = header.find('.rating-number').first().clone();
   ratingText.find('.rating-tooltip').remove();
 
@@ -127,6 +146,12 @@ export function parseProfile(html, expectedHandle) {
       total_problems_solved: total,
     },
     contests: contestHistory($),
+    dsa: {
+      contests: dsaContests,
+      count: dsaCount,
+      rating: integer(dsaBlock.find('.rating-number').text()),
+      highest_rating: integer(clean(dsaBlock.find('.rating-header').text()).match(/Highest Rating\s*:?\s*([\d,]+)/i)?.[1]),
+    },
     problems: contestProblems($, headings),
     submissions: submissionDays($),
   };
